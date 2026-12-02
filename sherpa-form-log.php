@@ -3,7 +3,7 @@
  * Plugin Name: Sherpa Form Log
  * Plugin URI: https://sherpadigital.com.au/sherpa-form-log/
  * Description: Save submissions from Elementor Pro, Divi, Gravity Forms and Contact Form 7.
- * Version: 0.3.2
+ * Version: 0.3.3
  * Requires at least: 6.2
  * Requires PHP: 7.4
  * Author: Sherpa Digital
@@ -18,7 +18,7 @@ namespace SherpaDigital\FormLog;
 defined('ABSPATH') || exit;
 
 final class Plugin {
-    private const VERSION = '0.3.2';
+    private const VERSION = '0.3.3';
     private const PAGE = 'sherpa-form-log';
     private const SCHEMA = '2';
     private const CLEANUP = 'sherpa_form_log_cleanup';
@@ -38,6 +38,7 @@ final class Plugin {
         add_action('wpcf7_before_send_mail', [self::class, 'capture_contact_form_7'], PHP_INT_MAX, 3);
         add_action('admin_menu', [self::class, 'menu'], 100);
         add_action('admin_post_sherpa_form_log_delete', [self::class, 'delete_entry']);
+        add_action('admin_post_sherpa_form_log_bulk', [self::class, 'bulk_entries']);
         add_action('admin_post_sherpa_form_log_export', [self::class, 'export']);
     }
 
@@ -419,6 +420,15 @@ final class Plugin {
             return;
         }
 
+        $bulk_result = self::input('bulk_result');
+        if (in_array($bulk_result, ['read', 'delete'], true)) {
+            $count = absint(self::input('affected'));
+            $message = $bulk_result === 'read'
+                ? _n('%s entry marked as read.', '%s entries marked as read.', $count, 'sherpa-form-log')
+                : _n('%s entry deleted.', '%s entries deleted.', $count, 'sherpa-form-log');
+            echo '<div class="notice notice-success is-dismissible"><p>' . esc_html(sprintf($message, number_format_i18n($count))) . '</p></div>';
+        }
+
         $where = self::where($filters, $args);
         $total = (int) $wpdb->get_var($wpdb->prepare(
             "SELECT COUNT(*) FROM %i WHERE $where",
@@ -438,7 +448,7 @@ final class Plugin {
         ?>
         <form method="get" action="<?php echo esc_url(strtok($base, '?')); ?>">
             <input type="hidden" name="page" value="<?php echo esc_attr(self::PAGE); ?>">
-            <p>
+            <div class="sherpa-form-log-filters">
                 <label>Search <input type="search" name="q" value="<?php echo esc_attr($filters['q']); ?>"></label>
                 <label>Form <select name="form">
                     <option value="">All forms</option>
@@ -453,16 +463,40 @@ final class Plugin {
                 </select></label>
                 <label>From <input type="date" name="from" value="<?php echo esc_attr($filters['from']); ?>"></label>
                 <label>To <input type="date" name="to" value="<?php echo esc_attr($filters['to']); ?>"></label>
-                <?php submit_button('Filter', 'secondary', 'filter', false); ?>
-                <a class="button" href="<?php echo esc_url($base); ?>">Reset</a>
-                <a class="button" href="<?php echo esc_url($export); ?>">Export filtered CSV</a>
-            </p>
+                <div class="sherpa-form-log-filter-actions">
+                    <?php submit_button('Filter', 'secondary', 'filter', false); ?>
+                    <a class="button" href="<?php echo esc_url($base); ?>">Reset</a>
+                    <a class="button" href="<?php echo esc_url($export); ?>">Export filtered CSV</a>
+                </div>
+            </div>
         </form>
+        <form method="post" class="sherpa-form-log-bulk" action="<?php echo esc_url(admin_url('admin-post.php')); ?>"
+              data-select-entry="<?php echo esc_attr__('Select at least one entry.', 'sherpa-form-log'); ?>"
+              data-confirm-one="<?php echo esc_attr__('Permanently delete 1 selected entry?', 'sherpa-form-log'); ?>"
+              data-confirm-many="<?php echo esc_attr__('Permanently delete %d selected entries?', 'sherpa-form-log'); ?>">
+        <?php wp_nonce_field('sherpa_form_log_bulk', '_wpnonce', false); ?>
+        <input type="hidden" name="action" value="sherpa_form_log_bulk">
+        <input type="hidden" name="log_page" value="<?php echo esc_attr($page); ?>">
+        <?php foreach ($filters as $name => $value) : ?>
+            <input type="hidden" name="<?php echo esc_attr($name); ?>" value="<?php echo esc_attr($value); ?>">
+        <?php endforeach; ?>
+        <?php if ($rows) : ?>
+            <p>
+                <label for="sherpa-form-log-bulk-action" class="screen-reader-text"><?php esc_html_e('Bulk actions', 'sherpa-form-log'); ?></label>
+                <select id="sherpa-form-log-bulk-action" name="bulk_action" required>
+                    <option value=""><?php esc_html_e('Bulk actions', 'sherpa-form-log'); ?></option>
+                    <option value="read"><?php esc_html_e('Mark as read', 'sherpa-form-log'); ?></option>
+                    <option value="delete" disabled><?php esc_html_e('Delete permanently', 'sherpa-form-log'); ?></option>
+                </select>
+                <button type="submit" class="button action"><?php esc_html_e('Apply', 'sherpa-form-log'); ?></button>
+                <span role="status"></span>
+            </p>
+        <?php endif; ?>
         <table class="widefat striped sherpa-form-log-entries">
-            <thead><tr><th scope="col">Entry ID</th><th scope="col">Submitted</th><th scope="col">Submitter email</th><th scope="col">Form</th><th scope="col">Builder</th><th scope="col">Status</th><th scope="col">Source page</th></tr></thead>
+            <thead><tr><td class="check-column"><?php if ($rows) : ?><input type="checkbox" class="sherpa-form-log-select-all" aria-label="<?php esc_attr_e('Select all entries on this page', 'sherpa-form-log'); ?>" disabled><?php endif; ?></td><th scope="col">Entry ID</th><th scope="col">Submitted</th><th scope="col">Submitter email</th><th scope="col">Form</th><th scope="col">Builder</th><th scope="col">Status</th><th scope="col">Source page</th></tr></thead>
             <tbody>
             <?php if (!$rows) : ?>
-                <tr><td colspan="7">No matching submissions.</td></tr>
+                <tr><td colspan="8">No matching submissions.</td></tr>
             <?php endif; ?>
             <?php foreach ($rows as $row) :
                 $entry_url = add_query_arg(array_merge($filter_links, ['log_page' => $page, 'entry' => $row->id]), $base);
@@ -472,6 +506,7 @@ final class Plugin {
                 }
                 ?>
                 <tr<?php if ($unread) : ?> class="is-unread"<?php endif; ?>>
+                    <th scope="row" class="check-column"><input type="checkbox" name="entries[]" value="<?php echo esc_attr($row->id); ?>" aria-label="<?php echo esc_attr(sprintf(__('Select entry %s', 'sherpa-form-log'), $row->id)); ?>"></th>
                     <td><a href="<?php echo esc_url($entry_url); ?>"><?php echo esc_html($row->id); ?></a></td>
                     <td><a href="<?php echo esc_url($entry_url); ?>"><?php echo esc_html(self::display_date($row->submitted_at)); ?></a></td>
                     <td><?php echo esc_html(self::submitter_email($row->fields) ?: '—'); ?></td>
@@ -483,6 +518,7 @@ final class Plugin {
             <?php endforeach; ?>
             </tbody>
         </table>
+        </form>
         <p><?php echo esc_html(number_format_i18n($total)); ?> matching submissions</p>
         <?php if ($page > 1) : ?>
             <a class="button" href="<?php echo esc_url(add_query_arg(array_merge($filter_links, ['log_page' => $page - 1]), $base)); ?>">Previous</a>
@@ -555,6 +591,64 @@ final class Plugin {
             wp_die('Could not delete this entry.', '', ['response' => 500]);
         }
         wp_safe_redirect(add_query_arg(['page' => self::PAGE, 'deleted' => '1'], admin_url('admin.php')));
+        exit;
+    }
+
+    public static function bulk_entries() {
+        global $wpdb;
+        self::require_admin();
+        if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
+            wp_die('Invalid bulk action request.', '', ['response' => 400]);
+        }
+        check_admin_referer('sherpa_form_log_bulk');
+
+        $action = isset($_POST['bulk_action']) && is_string($_POST['bulk_action'])
+            ? sanitize_key(wp_unslash($_POST['bulk_action']))
+            : '';
+        $entries = isset($_POST['entries']) && is_array($_POST['entries'])
+            ? wp_unslash($_POST['entries'])
+            : [];
+        if (!in_array($action, ['read', 'delete'], true) || !$entries || count($entries) > 25) {
+            wp_die('Choose a bulk action and select up to 25 entries.', '', ['response' => 400]);
+        }
+        $ids = [];
+        foreach ($entries as $entry) {
+            $id = is_string($entry) && preg_match('/^[0-9]+$/D', $entry)
+                ? filter_var($entry, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]])
+                : false;
+            if (!$id) {
+                wp_die('Invalid entry ID.', '', ['response' => 400]);
+            }
+            $ids[$id] = $id;
+        }
+
+        if (!self::ensure_table()) {
+            wp_die('Could not update the selected entries.', '', ['response' => 500]);
+        }
+        $table = self::table();
+        $placeholders = implode(', ', array_fill(0, count($ids), '%d'));
+        if ($action === 'read') {
+            $affected = $wpdb->query($wpdb->prepare(
+                "UPDATE %i SET read_at = %s, read_by = %d WHERE read_at IS NULL AND id IN ($placeholders)",
+                array_merge([$table, gmdate('Y-m-d H:i:s'), get_current_user_id()], array_values($ids))
+            ));
+        } else {
+            $affected = $wpdb->query($wpdb->prepare(
+                "DELETE FROM %i WHERE id IN ($placeholders)",
+                array_merge([$table], array_values($ids))
+            ));
+        }
+        if ($affected === false) {
+            wp_die('Could not update the selected entries.', '', ['response' => 500]);
+        }
+
+        $redirect = ['bulk_result' => $action, 'affected' => $affected, 'log_page' => max(1, self::post_id('log_page'))];
+        foreach (['q', 'form', 'status', 'from', 'to'] as $key) {
+            if (isset($_POST[$key]) && is_string($_POST[$key])) {
+                $redirect[$key] = rawurlencode(sanitize_text_field(wp_unslash($_POST[$key])));
+            }
+        }
+        wp_safe_redirect(add_query_arg($redirect, self::base_url()));
         exit;
     }
 

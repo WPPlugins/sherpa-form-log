@@ -13,3 +13,26 @@
     white-space: pre-wrap;
     overflow-wrap: anywhere;
 }
+
+.sherpa-form-log-filters,
+.sherpa-form-log-filter-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 6px;
+}
+
+.sherpa-form-log-filters {
+    margin: 1em 0;
+}
+
+.sherpa-form-log-filters label {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    max-width: 100%;
+}
+
+.sherpa-form-log-filters label :is(input, select) {
+    min-width: 0;
+}

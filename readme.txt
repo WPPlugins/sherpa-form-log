@@ -4,7 +4,7 @@ Tags: elementor, divi, gravity forms, contact form 7, submissions
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.3.2
+Stable tag: 0.3.3
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
 
@@ -46,9 +46,13 @@ to individual forms are required.
 
 == Screenshots ==
 
-1. Form submissions with filters, read status and CSV export. Email and source addresses are redacted.
+1. Form submissions with filters, bulk actions, read status and CSV export. Email and source addresses are redacted.
 
 == Changelog ==
+
+= 0.3.3 =
+* Mark selected entries as read or permanently delete them from the submissions list.
+* Improve spacing when the filter controls wrap.
 
 = 0.3.2 =
 * Show the submitter email on the entries list when an email field can be identified.
