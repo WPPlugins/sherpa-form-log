@@ -1,9 +1,9 @@
 <?php
 /**
- * Plugin Name: Sherpa Form Log
+ * Plugin Name: Sherpa Contact Form Log
  * Plugin URI: https://sherpadigital.com.au/sherpa-form-log/
- * Description: Save submissions from Elementor Pro, Divi, Gravity Forms and Contact Form 7.
- * Version: 0.3.4
+ * Description: Contact form logging for WordPress. Save submissions from Elementor Pro, Divi, Gravity Forms and Contact Form 7.
+ * Version: 0.3.5
  * Requires at least: 6.2
  * Requires PHP: 7.4
  * Author: Sherpa Digital
@@ -18,7 +18,7 @@ namespace SherpaDigital\FormLog;
 defined('ABSPATH') || exit;
 
 final class Plugin {
-    private const VERSION = '0.3.4';
+    private const VERSION = '0.3.5';
     private const PAGE = 'sherpa-form-log';
     private const SCHEMA = '2';
     private const CLEANUP = 'sherpa_form_log_cleanup';
@@ -249,7 +249,7 @@ final class Plugin {
     }
 
     public static function menu() {
-        $hook = add_submenu_page('sherpa-plugins', 'Form Log', 'Form Log', self::CAPABILITY, self::PAGE, [self::class, 'render']);
+        $hook = add_submenu_page('sherpa-plugins', 'Sherpa Contact Form Log', 'Contact Form Log', self::CAPABILITY, self::PAGE, [self::class, 'render']);
         if ($hook) {
             add_action('admin_enqueue_scripts', static function ($screen) use ($hook) {
                 if ($screen === $hook) {
@@ -262,7 +262,7 @@ final class Plugin {
 
     public static function dashboard_card($cards) {
         $cards[self::PAGE] = [
-            'title' => 'Form Log',
+            'title' => 'Contact Form Log',
             'description' => 'View and export submissions from supported form builders.',
             'version' => self::VERSION,
             'icon' => 'dashicons-feedback',
@@ -401,7 +401,7 @@ final class Plugin {
         $filter_links = array_map('rawurlencode', $filters);
         $logo_url = plugins_url('shared/assets/sherpa-digital-logo.png', __FILE__);
         echo '<div class="wrap"><h1 class="sherpa-form-log-heading">';
-        echo '<img src="' . esc_url($logo_url) . '" alt="Sherpa Digital" width="64" height="64"> Sherpa Form Log</h1>';
+        echo '<img src="' . esc_url($logo_url) . '" alt="Sherpa Digital" width="64" height="64"> Sherpa Contact Form Log</h1>';
         if (!$table_ready) {
             echo '<div class="notice notice-error"><p>The form log database table could not be created.</p></div></div>';
             return;

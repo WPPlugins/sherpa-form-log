@@ -1,14 +1,14 @@
-=== Sherpa Form Log ===
+=== Sherpa Contact Form Log ===
 Contributors: sherpadigital
 Tags: elementor, divi, gravity forms, contact form 7, submissions
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.3.4
+Stable tag: 0.3.5
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
 
-Save and manage submissions from Elementor Pro, Divi, Gravity Forms and Contact Form 7.
+Contact form logging for WordPress. Save submissions from Elementor Pro, Divi, Gravity Forms and Contact Form 7.
 
 == Description ==
 Keep submissions from the Elementor Pro Form widget, Divi Contact Form module,
@@ -18,7 +18,7 @@ to individual forms are required.
 == Installation ==
 
 1. Upload the ZIP in Plugins > Add New Plugin > Upload Plugin and activate it.
-2. Go to Sherpa Tools > Form Log.
+2. Go to Sherpa Tools > Contact Form Log.
 3. Submit a test entry and check that the form, builder, page and submitted values appear.
 
 == Behaviour ==
@@ -50,6 +50,9 @@ to individual forms are required.
 
 == Changelog ==
 
+= 0.3.5 =
+* Rename the plugin to Sherpa Contact Form Log and update the directory banner.
+
 = 0.3.4 =
 * Return to the submissions list after marking entries as read or deleting them in bulk.
 
@@ -72,7 +75,7 @@ to individual forms are required.
 * Stream escaped CSV records without filesystem operations.
 
 = 0.2.2 =
-* Use the Sherpa Form Log name and add GPL licensing and plugin directory metadata.
+* Use the Sherpa Contact Form Log name and add GPL licensing and plugin directory metadata.
 
 = 0.2.1 =
 * Display unread submission rows in bold.
