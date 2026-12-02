@@ -1,0 +1,15 @@
+.sherpa-form-log-heading {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.sherpa-form-log-entries .is-unread td,
+.sherpa-form-log-entries .is-unread a {
+    font-weight: 700;
+}
+
+.sherpa-form-log-field-value {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
