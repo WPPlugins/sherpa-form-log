@@ -3,7 +3,7 @@
  * Plugin Name: Sherpa Form Log
  * Plugin URI: https://sherpadigital.com.au/sherpa-form-log/
  * Description: Save submissions from Elementor Pro, Divi, Gravity Forms and Contact Form 7.
- * Version: 0.3.3
+ * Version: 0.3.4
  * Requires at least: 6.2
  * Requires PHP: 7.4
  * Author: Sherpa Digital
@@ -18,7 +18,7 @@ namespace SherpaDigital\FormLog;
 defined('ABSPATH') || exit;
 
 final class Plugin {
-    private const VERSION = '0.3.3';
+    private const VERSION = '0.3.4';
     private const PAGE = 'sherpa-form-log';
     private const SCHEMA = '2';
     private const CLEANUP = 'sherpa_form_log_cleanup';
@@ -642,13 +642,13 @@ final class Plugin {
             wp_die('Could not update the selected entries.', '', ['response' => 500]);
         }
 
-        $redirect = ['bulk_result' => $action, 'affected' => $affected, 'log_page' => max(1, self::post_id('log_page'))];
+        $redirect = ['page' => self::PAGE, 'bulk_result' => $action, 'affected' => $affected, 'log_page' => max(1, self::post_id('log_page'))];
         foreach (['q', 'form', 'status', 'from', 'to'] as $key) {
             if (isset($_POST[$key]) && is_string($_POST[$key])) {
                 $redirect[$key] = rawurlencode(sanitize_text_field(wp_unslash($_POST[$key])));
             }
         }
-        wp_safe_redirect(add_query_arg($redirect, self::base_url()));
+        wp_safe_redirect(add_query_arg($redirect, admin_url('admin.php')), 303);
         exit;
     }
 
